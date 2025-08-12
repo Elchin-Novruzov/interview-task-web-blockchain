@@ -1,6 +1,7 @@
 import { Space } from '../../../../constants/size'
 import styled from 'styled-components'
 import SearchIcon from '@mui/icons-material/Search';
+import React from 'react';
 
 const SearchDiv = styled.div`
     background-color: #1f2128;
@@ -12,29 +13,40 @@ const SearchDiv = styled.div`
     flex-direction: row;
     gap: ${Space.s};
 `
-const SearchIconDiv = styled.div`
-    
-`
+const SearchIconDiv = styled.div``
+
 const SearchTextDiv = styled.input`
-    background-color: #1f2128;
+    background-color: transparent;
+    border: none;
+    flex: 1;
     color: white;
-    flex: 1 1 200px;
-    &:hover {
-        background-color: #1f2128;
-        
+    font-size: 14px;
+    &::placeholder {
+        color: #9aa3b2;
     }
-    &:focus-visible {
+    &:focus {
         outline: none;
     }
 `
-const SearchComponent = () => {
+
+type Props = {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}
+
+const SearchComponent: React.FC<Props> = ({ value, onChange, placeholder = 'Search' }) => {
     return (
         <SearchDiv>
             <SearchIconDiv>
                 <SearchIcon />
             </SearchIconDiv>
-            <SearchTextDiv placeholder='Search'/>
+            <SearchTextDiv
+              placeholder={placeholder}
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+            />
         </SearchDiv>
     )
 }
-export default SearchComponent;
+export default React.memo(SearchComponent);

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { DataGrid, GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import ServerCell from './server-cell';
 import StatusCell from './status-cell';
@@ -13,11 +13,11 @@ interface Server {
   location: string;
   dateAllocated: string;
   status: StatusType;
-  assinedTo: {
+  assignedTo: {
     serverAddress: string;
     serverType: string;
   };
-  manage: string;
+  manage: boolean;
 }
 
 const columnsMin: GridColDef<Server>[] = [
@@ -50,14 +50,12 @@ const columnsMin: GridColDef<Server>[] = [
     field: 'assignedTo',
     headerName: 'Assigned To',
     width: 100,
-    renderCell: (params: GridRenderCellParams<Server>) => {
-      return (
-        <ServerCell
-          serverAddress={params.value.serverAddress as string}
-          serverType={params.value.serverType as string}
-        />
-      );
-    },
+    renderCell: (params: GridRenderCellParams<Server>) => (
+      <ServerCell
+        serverAddress={params.value.serverAddress as string}
+        serverType={params.value.serverType as string}
+      />
+    ),
     flex: 1,
   },
   {
@@ -71,53 +69,77 @@ const columnsMin: GridColDef<Server>[] = [
   },
 ];
 
-const rowsMin = [
+const rowsMin: Server[] = [
   {
     id: 1,
-    ipaddress: '192.168.1.24',
+    ipaddress: '192.168.1.1',
     location: 'Phoenix',
     dateAllocated: '17 Oct, 2022',
-    status: StatusType.provisioning,
-    assignedTo: {
-      serverAddress: '192.168.1.24',
-      serverType: 'd1.c1.large',
-    },
+    status: StatusType.active,
+    assignedTo: { serverAddress: '192.168.1.1', serverType: 'd1.c1.large' },
     manage: true,
   },
   {
     id: 2,
-    ipaddress: '192.168.1.24',
-    location: 'Phoenix',
-    dateAllocated: '17 Oct, 2022',
-    status: StatusType.assigned,
-    assignedTo: {
-      serverAddress: '192.168.1.24',
-      serverType: 'd1.c1.large',
-    },
+    ipaddress: '10.0.0.1',
+    location: 'Denver',
+    dateAllocated: '21 Nov, 2022',
+    status: StatusType.provisioning,
+    assignedTo: { serverAddress: '10.0.0.1', serverType: 'd1.c1.medium' },
     manage: true,
   },
   {
     id: 3,
-    ipaddress: '192.168.1.24',
-    location: 'Phoenix',
-    dateAllocated: '17 Oct, 2022',
+    ipaddress: '172.16.0.1',
+    location: 'Austin',
+    dateAllocated: '05 Jan, 2023',
+    status: StatusType.active,
+    assignedTo: { serverAddress: '172.16.0.1', serverType: 'd1.c1.small' },
+    manage: true,
+  },
+  {
+    id: 4,
+    ipaddress: '192.168.0.101',
+    location: 'Seattle',
+    dateAllocated: '12 Mar, 2023',
     status: StatusType.error,
-    assignedTo: {
-      serverAddress: '192.168.1.24',
-      serverType: 'd1.c1.large',
-    },
+    assignedTo: { serverAddress: '192.168.0.101', serverType: 'd1.c2.large' },
+    manage: true,
+  },
+  {
+    id: 5,
+    ipaddress: '10.0.0.255',
+    location: 'NYC',
+    dateAllocated: '09 Apr, 2023',
+    status: StatusType.active,
+    assignedTo: { serverAddress: '10.0.0.255', serverType: 'd1.c1.large' },
+    manage: true,
+  },
+  {
+    id: 6,
+    ipaddress: '172.16.254.1',
+    location: 'Chicago',
+    dateAllocated: '24 May, 2023',
+    status: StatusType.provisioning,
+    assignedTo: { serverAddress: '172.16.254.1', serverType: 'd1.c1.large' },
     manage: true,
   },
 ];
 
-const IpAddressesTable = () => {
+const IpAddressesTable: React.FC<{ searchTerm?: string }> = ({ searchTerm = '' }) => {
+  const filteredRows = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return rowsMin;
+    return rowsMin.filter(r => r.ipaddress.toLowerCase().includes(term));
+  }, [searchTerm]);
+
   return (
     <TrafficTableContainer>
       <div style={{ height: '100%', width: '100%' }}>
-        {/* @ts-ignore */}
-        <DataGrid rows={rowsMin} columns={columnsMin} />
+        <DataGrid rows={filteredRows} columns={columnsMin} />
       </div>
     </TrafficTableContainer>
   );
 };
+
 export default IpAddressesTable;
